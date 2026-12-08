@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { STYLES } from '../config/producerConfig';
 import type { CalcResult, PlanResult } from '../types';
 import { eur } from '../utils/calculations';
@@ -18,6 +18,17 @@ export default function QuoteCard({ calcResult, planResult, styleIndex, freqLabe
   const [isExpanded, setIsExpanded] = useState(() =>
     typeof window !== 'undefined' ? !window.matchMedia('(max-width: 860px)').matches : true
   );
+  const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--quote-h', el.offsetHeight + 'px');
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const { lines, adjustments, net, vat, total, songs, typeName } = calcResult;
   const { each, instalments, deposit } = planResult;
@@ -39,7 +50,7 @@ export default function QuoteCard({ calcResult, planResult, styleIndex, freqLabe
   }
 
   return (
-    <aside className="quote" aria-live="polite">
+    <aside className="quote" aria-live="polite" ref={cardRef}>
       <div className="label" onClick={() => setIsExpanded(e => !e)}>
         <div className="handle" aria-hidden="true" />
 

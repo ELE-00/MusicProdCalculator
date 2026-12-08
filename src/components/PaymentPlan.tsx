@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function PaymentPlan({ state, rates, planResult, onChange }: Props) {
-  const { deposit, instalments, each, fee, rows, warn, grand } = planResult;
+  const { deposit, each, fee, rows, warn, grand } = planResult;
   const freqLabel = FREQUENCIES.find(f => f.id === state.freq)!.label.toLowerCase();
   const shortFreq = freqLabel.replace(/ly$/, '').replace('bi-week', 'fortnight');
   const maxCount = Math.max(2, rates.maxPay);

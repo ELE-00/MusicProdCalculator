@@ -25,7 +25,7 @@ header p { max-width: 62ch; margin: 0; }
 @media (max-width: 860px) {
   .main-grid {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: var(--quote-h, 160px);
+    padding-bottom: 220px; /* space for fixed card */
   }
 
   /* fixed bottom sheet */
@@ -305,28 +305,6 @@ input[type="range"] {
   background: transparent;
   color: var(--ink);
 }
-
-
-@media (max-width: 860px) {
-  .label {
-    padding: clamp(14px, 3vw, 30px);
-    border-radius: 24px 24px 0 0;
-    box-shadow: none;
-  }
-
-  .total {
-    font: 900 clamp(34px, 7vw, 72px) / 1 Archivo, sans-serif;
-  }
-
-
-.per {
-  font: 700 14px / 1.2 Archivo, sans-serif;
-}
-
-
-}
-
-
 
 /* ── Payment plan section ──────────────────────────── */
 .plan {

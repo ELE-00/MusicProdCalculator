@@ -10,6 +10,7 @@ import type { AppState } from './types';
 import type { Rates } from './config/producerConfig';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/responsive.css';
 
 export default function App() {
   const [state, setStateRaw] = useState<AppState>(loadState);

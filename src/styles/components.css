@@ -22,45 +22,6 @@ header p { max-width: 62ch; margin: 0; }
   align-items: start;
 }
 
-@media (max-width: 860px) {
-  .main-grid {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 220px; /* space for fixed card */
-  }
-
-  /* fixed bottom sheet */
-  .quote {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    top: auto;
-    z-index: 100;
-    max-height: 80vh;
-    overflow-y: auto;
-    background: var(--bg);
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
-  }
-
-  .label {
-    border-radius: 24px 24px 0 0;
-  }
-
-  .handle {
-    display: block;
-    width: 40px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.45);
-    border-radius: 2px;
-    margin: 0 auto 16px;
-  }
-
-  .quote .acts {
-    padding: 4px 16px 24px;
-  }
-}
-
 /* ── Form steps ────────────────────────────────────── */
 .step {
   border-top: 1px solid var(--line);
@@ -328,10 +289,6 @@ input[type="range"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: clamp(20px, 3vw, 44px);
-}
-
-@media (max-width: 860px) {
-  .pgrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .plan .hint  { opacity: 0.7; font-size: 14px; margin: 0 0 10px; }

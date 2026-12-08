@@ -1,0 +1,58 @@
+/* responsive.css — all media queries in one place */
+
+@media (max-width: 860px) {
+
+  /* ── Layout ──────────────────────────────────────── */
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 220px;
+  }
+
+  .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ── Quote card: fixed bottom sheet ─────────────── */
+  .quote {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    z-index: 100;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: var(--bg);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
+  }
+
+  .label {
+    border-radius: 24px 24px 0 0;
+    box-shadow: none;
+    padding: clamp(14px, 3vw, 30px);
+  }
+
+  .handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+
+  .quote .acts {
+    padding: 4px 16px 24px;
+  }
+
+  /* ── Typography ──────────────────────────────────── */
+  .total {
+    font: 900 clamp(34px, 10vw, 72px) / 1 Archivo, sans-serif;
+  }
+
+  .per {
+    font-size: 14px;
+  }
+
+}

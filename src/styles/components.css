@@ -1,0 +1,375 @@
+/* components.css — all UI component styles */
+
+/* ── Header ─────────────────────────────────────────── */
+header { padding-bottom: 8px; }
+
+header h1 {
+  font-size: clamp(32px, 5vw, 50px);
+  line-height: 1.05;
+  margin: 0 0 10px;
+  text-wrap: balance;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+header p { max-width: 62ch; margin: 0; }
+
+/* ── Main layout grid ──────────────────────────────── */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+  .quote     { order: -1; }
+}
+
+/* ── Form steps ────────────────────────────────────── */
+.step {
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+}
+
+.step:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.step h3 {
+  font-size: 18px;
+  margin: 0 0 2px;
+}
+
+.step .hint {
+  font-size: 14px;
+  color: var(--mute);
+  margin: 0 0 12px;
+}
+
+/* ── Segment buttons ───────────────────────────────── */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seg button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.seg button small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.seg button[aria-pressed="true"] small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.seg.tall button {
+  border-radius: 14px;
+  text-align: start;
+}
+
+/* ── Range + big number row ────────────────────────── */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--red);
+  height: 44px;
+  min-width: 160px;
+}
+
+.big {
+  font: 900 32px / 1 Archivo, sans-serif;
+  min-width: 2.2ch;
+  text-align: right;
+}
+
+/* ── Checkbox cards ────────────────────────────────── */
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+
+.checks label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.checks input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--red);
+  flex: none;
+  margin-top: 2px;
+}
+
+.checks label:has(input:checked) { border-color: var(--red); }
+
+.checks b    { font-weight: 600; display: block; }
+.checks span { font-size: 13px; color: var(--mute); }
+
+/* ── Stepper ───────────────────────────────────────── */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.stepper output {
+  min-width: 2ch;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ── Pair layout (recording section) ──────────────── */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+}
+
+.pair > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+/* ── Quote card (red label) ────────────────────────── */
+.quote { position: sticky; top: 16px; }
+
+.label {
+  background: var(--red);
+  color: #fff;
+  border-radius: 28px;
+  padding: clamp(22px, 3vw, 34px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -18px #b92d1b99;
+}
+
+.label svg {
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 300px;
+  height: 300px;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.label .k    { font-size: 14px; opacity: 0.85; margin: 0; }
+
+.total {
+  font: 900 clamp(44px, 7vw, 72px) / 1 Archivo, sans-serif;
+  letter-spacing: -0.03em;
+  margin: 6px 0 4px;
+  white-space: nowrap;
+}
+
+.per {
+  font: 700 22px / 1.2 Archivo, sans-serif;
+  background: var(--sun);
+  color: #141210;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.vat { font-size: 13px; opacity: 0.85; margin-top: 10px; }
+
+/* Breakdown list */
+.bd { list-style: none; padding: 0; margin: 18px 0 0; font-size: 14px; }
+
+.bd li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-top: 1px solid #ffffff33;
+}
+
+.bd .bar { grid-column: 1 / -1; height: 4px; background: #ffffff2e; border-radius: 4px; }
+.bd .bar i { display: block; height: 100%; background: #fff; border-radius: 4px; }
+.bd .neg  { color: var(--sun); }
+.bd b     { white-space: nowrap; font-weight: 600; }
+
+/* Quote actions */
+.acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* ── Payment plan section ──────────────────────────── */
+.plan {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.plan .seg button {
+  background: transparent;
+  border-color: #ffffff40;
+  color: inherit;
+}
+
+:root .plan .seg button[aria-pressed="true"] {
+  background: var(--sun);
+  color: #141210;
+  border-color: var(--sun);
+}
+
+.pgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 44px);
+}
+
+@media (max-width: 860px) {
+  .pgrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.plan .hint  { opacity: 0.7; font-size: 14px; margin: 0 0 10px; }
+.plan label.f { display: block; margin: 18px 0 6px; font-weight: 600; }
+
+.money {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #ffffff40;
+  border-radius: 12px;
+  padding: 0 12px;
+  max-width: 220px;
+}
+
+.money input {
+  border: 0;
+  background: none;
+  font-size: 18px;
+  padding: 10px 6px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.warn {
+  background: var(--sun);
+  color: #141210;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+
+th, td {
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid #ffffff22;
+}
+
+th { font-weight: 600; opacity: 0.7; font-size: 13px; }
+td.r, th.r { text-align: right; white-space: nowrap; }
+
+.sum { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 16px; }
+.sum div  { font-size: 13px; opacity: 0.75; }
+.sum b    { display: block; font: 900 28px / 1.1 Archivo, sans-serif; opacity: 1; color: var(--sun); }
+
+/* ── Producer settings ─────────────────────────────── */
+.set summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 20px;
+  margin-top: 12px;
+}
+
+.sgrid label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.sgrid input {
+  width: 96px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 16px;
+  text-align: right;
+}

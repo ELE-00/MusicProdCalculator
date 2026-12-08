@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production Price Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident studio rate card, plain-spoken, money-tool clarity
+   IDEA: a record's centre label + a mixing-desk channel strip of choices
+   PICTURE: the live quote as a vermilion record label, big total, monthly figure under it
+   COLOUR and TYPE: vermilion field, black ink, white paper, sunflower accent; Archivo 900 + Inter
+   LAYOUT: modest title, choices left, sticky quote right; plan and schedule below */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#121110);--ink:light-dark(#141210,#f3efe9);--mute:light-dark(#6b655e,#a9a199);--line:light-dark(#e4e0da,#2d2a27);--card:light-dark(#fff,#1b1917);--red:#e3402a;--red2:#b92d1b;--sun:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif}
+h2{font-size:24px;margin:0 0 4px;line-height:1.15}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-bottom:8px}header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:900;letter-spacing:-.02em}
+header p{max-width:62ch;margin:0}
+</style>
+<header class="band"><div class="wrap">
+<h1>What will your record cost?</h1>
+<p class="mute">Pick your release, sound and services. The price updates as you go, and you can spread it over weekly, bi-weekly or monthly payments.</p>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.quote{order:-1}}
+.step{border-top:1px solid var(--line);padding:22px 0}.step:first-child{border-top:0;padding-top:0}
+.step h3{font-size:18px;margin:0 0 2px}.step .hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;font-size:15px}
+.seg button small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.seg.tall button{border-radius:14px;text-align:start}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+input[type=range]{flex:1;accent-color:var(--red);height:44px;min-width:160px}
+.big{font:900 32px/1 Archivo,sans-serif;min-width:2.2ch;text-align:right}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;min-height:44px}
+.checks input{width:20px;height:20px;accent-color:var(--red);flex:none;margin-top:2px}
+.checks label:has(input:checked){border-color:var(--red)}
+.checks b{font-weight:600;display:block}.checks span{font-size:13px;color:var(--mute)}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:var(--card)}
+.stepper button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer;border-radius:999px}
+.stepper output{min-width:2ch;text-align:center;font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.pair>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+</style>
+<main class="band" style="padding-top:12px"><div class="wrap grid">
+<section id="form" aria-label="Project details">
+
+<div class="step"><h3>1. Release type</h3><p class="hint">Bigger releases get a package discount.</p>
+<div class="seg tall" id="type"></div>
+<div class="row" style="margin-top:14px"><label for="songs" class="mute">Number of songs</label><input type="range" id="songs"><span class="big num" id="songsOut"></span></div></div>
+
+<div class="step"><h3>2. Style of music</h3><p class="hint">Some genres take far more programming, layering and editing per song.</p><div class="seg" id="style"></div></div>
+
+<div class="step"><h3>3. Track count per song</h3><p class="hint">Total individual tracks in the session: drums, bass, vocals, layers, FX.</p><div class="seg tall" id="tracks"></div></div>
+
+<div class="step"><h3>4. Where the songs are now</h3><p class="hint">Starting from a finished demo is quicker than writing from scratch.</p><div class="seg tall" id="ready"></div></div>
+
+<div class="step"><h3>5. Average song length</h3><div class="seg" id="len"></div></div>
+
+<div class="step"><h3>6. Services</h3><p class="hint">Production and arrangement is always included.</p><div class="checks" id="svc"></div></div>
+
+<div class="step"><h3>7. Recording and players</h3>
+<div class="pair">
+<div><span>Studio recording days<br><span class="small mute" id="dayRate"></span></span><span class="stepper" data-k="days"><button aria-label="Fewer days">−</button><output></output><button aria-label="More days">+</button></span></div>
+<div><span>Session musicians<br><span class="small mute" id="sesRate"></span></span><span class="stepper" data-k="players"><button aria-label="Fewer musicians">−</button><output></output><button aria-label="More musicians">+</button></span></div>
+<div><span>Extra revision rounds<br><span class="small mute" id="revRate"></span></span><span class="stepper" data-k="rev"><button aria-label="Fewer revision rounds">−</button><output></output><button aria-label="More revision rounds">+</button></span></div>
+</div></div>
+
+<div class="step"><h3>8. Deliverables</h3><p class="hint">Stereo masters are standard. Extras for sync, live shows and streaming.</p><div class="checks" id="dlv"></div></div>
+
+<div class="step"><h3>9. Timeline</h3><div class="seg tall" id="dead"></div></div>
+
+<div class="step"><h3>10. Royalty points</h3><p class="hint">Give the producer a share of master royalties in exchange for a lower upfront fee.</p><div class="seg tall" id="pts"></div></div>
+</section>
+
+<style>
+.quote{position:sticky;top:16px}
+.label{background:var(--red);color:#fff;border-radius:28px;padding:clamp(22px,3vw,34px);position:relative;overflow:hidden;box-shadow:0 18px 40px -18px #b92d1b99}
+.label svg{position:absolute;right:-90px;top:-90px;width:300px;height:300px;opacity:.22;pointer-events:none}
+.label .k{font-size:14px;opacity:.85;margin:0}
+.total{font:900 clamp(44px,7vw,72px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:6px 0 4px;white-space:nowrap}
+.per{font:700 22px/1.2 Archivo,sans-serif;background:var(--sun);color:#141210;display:inline-block;padding:6px 12px;border-radius:10px;white-space:nowrap}
+.vat{font-size:13px;opacity:.85;margin-top:10px}
+.bd{list-style:none;padding:0;margin:18px 0 0;font-size:14px}
+.bd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 0;border-top:1px solid #ffffff33}
+.bd .bar{grid-column:1/-1;height:4px;background:#ffffff2e;border-radius:4px}.bd .bar i{display:block;height:100%;background:#fff;border-radius:4px}
+.bd .neg{color:var(--sun)}.bd b{white-space:nowrap;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+</style>
+<aside class="quote" aria-live="polite">
+<div class="label">
+<svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="148" fill="none" stroke="#fff" stroke-width="2"/><circle cx="150" cy="150" r="120" fill="none" stroke="#fff"/><circle cx="150" cy="150" r="96" fill="none" stroke="#fff"/><circle cx="150" cy="150" r="70" fill="#fff" opacity=".35"/><circle cx="150" cy="150" r="8" fill="#fff"/></svg>
+<p class="k" id="qTitle">Your estimate</p>
+<div class="total num" id="total">€0</div>
+<div class="per" id="per"></div>
+<div class="vat" id="vatNote"></div>
+<ul class="bd" id="bd"></ul>
+</div>
+<div class="acts"><button class="btn" id="copy">Copy quote</button><button class="btn ghost" id="reset">Start over</button></div>
+<p class="small mute" id="copyMsg" style="min-height:1.5em"></p>
+</aside>
+</div></main>
+
+<style>
+.plan{background:var(--ink);color:var(--bg)}
+.plan .seg button{background:transparent;border-color:#ffffff40;color:inherit}
+:root .plan .seg button[aria-pressed=true]{background:var(--sun);color:#141210;border-color:var(--sun)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px)}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.plan .hint{opacity:.7;font-size:14px;margin:0 0 10px}
+.plan label.f{display:block;margin:18px 0 6px;font-weight:600}
+.money{display:flex;align-items:center;border:1.5px solid #ffffff40;border-radius:12px;padding:0 12px;max-width:220px}
+.money input{border:0;background:none;font-size:18px;padding:10px 6px;width:100%;min-height:44px}
+.warn{background:var(--sun);color:#141210;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #ffffff22}th{font-weight:600;opacity:.7;font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.sum{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:16px}.sum div{font-size:13px;opacity:.75}.sum b{display:block;font:900 28px/1.1 Archivo,sans-serif;opacity:1;color:var(--sun)}
+</style>
+<section class="band plan"><div class="wrap pgrid">
+<div>
+<h2>Spread the cost</h2><p class="hint">Book with a deposit, then pay the rest in equal instalments. Final masters are delivered once the last payment clears.</p>
+<label class="f">Deposit to book the dates</label><div class="seg" id="dep"></div>
+<label class="f">How often</label><div class="seg" id="freq"></div>
+<label class="f">Plan by</label><div class="seg" id="mode"></div>
+<div id="countBox"><label class="f" for="count">Number of instalments: <span id="countOut"></span></label><input type="range" id="count" min="2" style="width:100%"></div>
+<div id="budgetBox" hidden><label class="f" for="budget">Most the client can pay each time</label><div class="money"><span>€</span><input id="budget" type="number" inputmode="numeric" min="50" step="50"></div></div>
+<div id="warn"></div>
+</div>
+<div>
+<div class="sum" id="psum"></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Due</th><th>What</th><th class="r">Amount</th></tr></thead><tbody id="sched"></tbody></table></div>
+</div>
+</div></section>
+
+<style>
+.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 20px;margin-top:12px}
+.sgrid label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.sgrid input{width:96px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;text-align:right}
+</style>
+<section class="band" style="padding-top:28px"><div class="wrap">
+<details class="set"><summary>Producer settings: your rates</summary>
+<p class="small mute">The rates shown are sample figures. Set your own; they are saved in this browser. To use them for every visitor, change the values in the <code>S</code> object in the page's script.</p>
+<div class="sgrid" id="sets"></div></details>
+</div></section>
+
+<script>
+{
+const DEF={base:450,mix:180,master:50,vocal:60,day:350,session:120,rev:40,stems:30,alt:20,atmos:250,discEP:8,discAlb:15,rush:15,rushX:30,points:10,vat:23,feeLong:3,maxPay:12};
+const SL={base:'Production per song €',mix:'Mixing per song €',master:'Mastering per song €',vocal:'Vocal editing per song €',day:'Studio day €',session:'Session player per song €',rev:'Extra revision per song €',stems:'Stems per song €',alt:'Alt versions per song €',atmos:'Dolby Atmos per song €',discEP:'EP discount %',discAlb:'Album discount %',rush:'Priority surcharge %',rushX:'Rush surcharge %',points:'Discount for points %',vat:'VAT %',feeLong:'Fee for plans over 6 payments %',maxPay:'Max instalments'};
+let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('pcS')||'{}'))}catch(e){}
+const TYPES=[{id:'single',n:'Single',d:'1–2 songs',min:1,max:2,disc:'none'},{id:'ep',n:'EP',d:'3–7 songs',min:3,max:7,disc:'discEP'},{id:'album',n:'Album',d:'8–14 songs',min:8,max:14,disc:'discAlb'}];
+const STYLES=[['Acoustic / singer-songwriter',.8],['Hip-hop / R&B',.9],['Pop',1],['Electronic',1],['Rock / indie',1.1],['Jazz / funk / soul',1.2],['Metal',1.25],['Orchestral / cinematic',1.5]];
+const TRACKS=[['Up to 20','sparse arrangement',.9],['20–40','typical band or pop',1],['40–70','dense, layered',1.25],['70+','huge sessions',1.5]];
+const READY=[['Finished demo','structure and parts set',.9],['Rough idea','voice memo or chords',1],['From scratch','co-writing included',1.3]];
+const LEN=[['Under 3 min',.95],['3–5 min',1],['Over 5 min',1.15]];
+const SVC=[['mix','Mixing','per song'],['master','Mastering','per song'],['vocal','Vocal tuning & editing','per song']];
+const DLV=[['stems','Stems','for live, remixes'],['alt','Instrumental & TV versions','for sync and shows'],['atmos','Dolby Atmos mix','spatial audio for streaming']];
+const DEAD=[['std','Standard','normal studio queue'],['rush','Priority','about 2× faster'],['rushX','Rush','first in line']];
+const PTS=[['no','No points','full fee upfront'],['yes','Producer gets points','e.g. 3% of master royalties']];
+const FREQ=[['weekly','Weekly',7],['biweekly','Bi-weekly',14],['monthly','Monthly',0]];
+const DEPS=[0,20,30,50];
+const D0={type:'ep',songs:5,style:2,tracks:1,ready:1,len:1,svc:{mix:true,master:true,vocal:false},days:2,players:0,rev:0,dlv:{stems:false,alt:false,atmos:false},dead:'std',pts:'no',dep:30,freq:'monthly',mode:'count',count:6,budget:500};
+let st=JSON.parse(JSON.stringify(D0));
+const $=id=>document.getElementById(id);
+const eur=v=>'€'+Math.round(v).toLocaleString('en-IE');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function seg(el,items,get,set){
+  $(el).innerHTML=items.map((it,i)=>`<button type="button" data-i="${i}">${esc(it.n)}${it.d?`<small>${esc(it.d)}</small>`:''}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(items[+b.dataset.i]);render()};
+  $(el).sync=()=>$(el).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',get(items[i])));
+}
+seg('type',TYPES,t=>st.type===t.id,t=>{st.type=t.id;st.songs=Math.min(t.max,Math.max(t.min,st.songs))});
+seg('style',STYLES.map((s,i)=>({n:s[0],i})),x=>st.style===x.i,x=>st.style=x.i);
+seg('tracks',TRACKS.map((s,i)=>({n:s[0],d:s[1],i})),x=>st.tracks===x.i,x=>st.tracks=x.i);
+seg('ready',READY.map((s,i)=>({n:s[0],d:s[1],i})),x=>st.ready===x.i,x=>st.ready=x.i);
+seg('len',LEN.map((s,i)=>({n:s[0],i})),x=>st.len===x.i,x=>st.len=x.i);
+seg('dead',DEAD.map(s=>({n:s[0]==='std'?s[1]:s[1],d:s[2],id:s[0]})),x=>st.dead===x.id,x=>st.dead=x.id);
+seg('pts',PTS.map(s=>({n:s[1],d:s[2],id:s[0]})),x=>st.pts===x.id,x=>st.pts=x.id);
+seg('dep',DEPS.map(d=>({n:d?d+'%':'None',d:'',v:d})),x=>st.dep===x.v,x=>st.dep=x.v);
+seg('freq',FREQ.map(f=>({n:f[1],id:f[0]})),x=>st.freq===x.id,x=>st.freq=x.id);
+seg('mode',[{n:'Number of payments',id:'count'},{n:'Monthly budget',id:'budget'}],x=>st.mode===x.id,x=>st.mode=x.id);
+
+function checks(el,items,obj){
+  $(el).innerHTML=items.map(([k,n,d])=>`<label><input type="checkbox" data-k="${k}"><span><b>${esc(n)}</b><span data-p="${k}"></span> · ${esc(d)}</span></label>`).join('');
+  $(el).onchange=e=>{st[obj][e.target.dataset.k]=e.target.checked;render()};
+}
+checks('svc',SVC,'svc');checks('dlv',DLV,'dlv');
+document.querySelectorAll('.stepper').forEach(s=>{const k=s.dataset.k,[m,p]=s.querySelectorAll('button');
+  m.onclick=()=>{st[k]=Math.max(0,st[k]-1);render()};p.onclick=()=>{st[k]=Math.min(30,st[k]+1);render()}});
+$('songs').oninput=e=>{st.songs=+e.target.value;render()};
+$('count').oninput=e=>{st.count=+e.target.value;render()};
+$('budget').oninput=e=>{st.budget=Math.max(0,+e.target.value||0);render(true)};
+
+$('sets').innerHTML=Object.keys(DEF).map(k=>`<label for="s_${k}">${esc(SL[k])}<input id="s_${k}" type="number" min="0" data-k="${k}"></label>`).join('');
+$('sets').oninput=e=>{const k=e.target.dataset.k;S[k]=Math.max(0,+e.target.value||0);try{localStorage.setItem('pcS',JSON.stringify(S))}catch(x){}render()};
+
+function calc(){
+  const t=TYPES.find(x=>x.id===st.type),n=st.songs,L=[];
+  const mult=STYLES[st.style][1]*TRACKS[st.tracks][2]*READY[st.ready][2]*LEN[st.len][1];
+  L.push(['Production & arrangement',S.base*mult*n,`${n} × ${eur(S.base*mult)}`]);
+  SVC.forEach(([k,nm])=>st.svc[k]&&L.push([nm,S[k]*n,`${n} × ${eur(S[k])}`]));
+  if(st.days)L.push(['Studio recording',S.day*st.days,`${st.days} day${st.days>1?'s':''}`]);
+  if(st.players)L.push(['Session musicians',S.session*st.players*n,`${st.players} × ${n} songs`]);
+  if(st.rev)L.push(['Extra revisions',S.rev*st.rev*n,`${st.rev} round${st.rev>1?'s':''}`]);
+  DLV.forEach(([k,nm])=>st.dlv[k]&&L.push([nm,S[k]*n,`${n} × ${eur(S[k])}`]));
+  let sub=L.reduce((a,l)=>a+l[1],0);const adj=[];
+  if(t.disc!=='none'&&S[t.disc]){const d=sub*S[t.disc]/100;adj.push([`${t.n} discount (${S[t.disc]}%)`,-d]);sub-=d}
+  if(st.dead!=='std'){const r=S[st.dead],a=sub*r/100;adj.push([`${st.dead==='rush'?'Priority':'Rush'} timeline (+${r}%)`,a]);sub+=a}
+  if(st.pts==='yes'){const d=sub*S.points/100;adj.push([`Royalty points (−${S.points}%)`,-d]);sub-=d}
+  return {L,adj,net:sub,vat:sub*S.vat/100,total:sub*(1+S.vat/100),t,n};
+}
+function addDate(d,f,i){const x=new Date(d);if(f==='monthly')x.setMonth(x.getMonth()+i);else x.setDate(x.getDate()+i*(f==='weekly'?7:14));return x}
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function plan(total){
+  const dep=total*st.dep/100;let rest=total-dep,n,warn='';const max=Math.max(2,S.maxPay);
+  if(st.mode==='count')n=Math.min(st.count,max);
+  else{n=Math.max(1,Math.ceil(rest/Math.max(1,st.budget)));if(n>max){warn=`At ${eur(st.budget)} per payment this would take ${n} instalments. The plan is capped at ${max}, so each payment is shown at the capped amount.`;n=max}}
+  let fee=0;if(n>6&&S.feeLong){fee=rest*S.feeLong/100;rest+=fee}
+  const each=Math.ceil(rest/n),rows=[],today=new Date();
+  if(dep)rows.push(['Deposit',fmtD(today),'Books your studio dates',dep]);
+  for(let i=1;i<=n;i++){const amt=i<n?each:rest-each*(n-1);rows.push([i,fmtD(addDate(today,st.freq,i)),i===n?'Final payment, masters delivered':'Instalment',amt])}
+  return {dep,n,each,fee,rows,warn,grand:dep+rest};
+}
+let lastQ='';
+function render(fromBudget){
+  const t=TYPES.find(x=>x.id===st.type);
+  ['type','style','tracks','ready','len','dead','pts','dep','freq','mode'].forEach(id=>$(id).sync());
+  const sg=$('songs');sg.min=t.min;sg.max=t.max;sg.value=st.songs;$('songsOut').textContent=st.songs;
+  document.querySelectorAll('#svc input,#dlv input').forEach(c=>c.checked=!!(st.svc[c.dataset.k]??st.dlv[c.dataset.k]));
+  document.querySelectorAll('[data-p]').forEach(s=>s.textContent=' +'+eur(S[s.dataset.p]));
+  document.querySelectorAll('.stepper').forEach(s=>s.querySelector('output').textContent=st[s.dataset.k]);
+  $('dayRate').textContent=eur(S.day)+' per day';$('sesRate').textContent=eur(S.session)+' per player per song';$('revRate').textContent='2 rounds included · '+eur(S.rev)+' per song per extra round';
+  Object.keys(DEF).forEach(k=>{const i=$('s_'+k);if(document.activeElement!==i)i.value=S[k]});
+  const c=calc(),p=plan(c.total),fr=FREQ.find(f=>f[0]===st.freq)[1].toLowerCase();
+  $('qTitle').textContent=`${t.n} · ${c.n} song${c.n>1?'s':''} · ${STYLES[st.style][0]}`;
+  $('total').textContent=eur(c.total);
+  $('per').textContent=`or ${eur(p.each)} ${fr} × ${p.n}`;
+  $('vatNote').textContent=`${eur(c.net)} + ${S.vat}% VAT ${eur(c.vat)}${st.dep?` · ${st.dep}% deposit ${eur(p.dep)}`:''}`;
+  const all=[...c.L.map(l=>[l[0],l[1],l[2]]),...c.adj.map(a=>[a[0],a[1],''])],mx=Math.max(...c.L.map(l=>l[1]),1);
+  $('bd').innerHTML=all.map(([n,v,d])=>`<li><span>${esc(n)}${d?` <span style="opacity:.7">· ${esc(d)}</span>`:''}</span><b class="${v<0?'neg':''}">${v<0?'−':''}${eur(Math.abs(v))}</b>${v>0?`<span class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span>`:''}</li>`).join('');
+  $('countBox').hidden=st.mode!=='count';$('budgetBox').hidden=st.mode!=='budget';
+  const cn=$('count');cn.max=Math.max(2,S.maxPay);cn.value=Math.min(st.count,cn.max);$('countOut').textContent=cn.value;
+  if(!fromBudget)$('budget').value=st.budget;
+  $('warn').innerHTML=p.warn?`<div class="warn">${esc(p.warn)}</div>`:'';
+  $('psum').innerHTML=`<div>Total to pay<b>${eur(p.grand)}</b></div><div>${st.dep?'Deposit':'Upfront'}<b>${eur(p.dep)}</b></div><div>Each ${fr.replace('ly','')==='bi-week'?'fortnight':fr.replace(/ly$/,'')}<b>${eur(p.each)}</b></div>${p.fee?`<div>Plan fee (${S.feeLong}%)<b>${eur(p.fee)}</b></div>`:''}`;
+  $('sched').innerHTML=p.rows.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:nowrap">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="r">${eur(r[3])}</td></tr>`).join('');
+  lastQ=[`Production quote: ${$('qTitle').textContent}`,`Tracks per song: ${TRACKS[st.tracks][0]} · Starting point: ${READY[st.ready][0]} · Timeline: ${DEAD.find(d=>d[0]===st.dead)[1]}`,'',...all.map(([n,v])=>`${n}: ${v<0?'−':''}${eur(Math.abs(v))}`),'',`Net ${eur(c.net)} + VAT ${eur(c.vat)} = ${eur(c.total)}`,'',`Payment plan (${fr}):`,...p.rows.map(r=>`${r[0]==='Deposit'?'Deposit':'#'+r[0]} ${r[1]}: ${eur(r[3])}`)].join('\n');
+  try{localStorage.setItem('pcSt',JSON.stringify(st))}catch(e){}
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastQ);$('copyMsg').textContent='Quote copied. Paste it into an email or message.'}catch(e){$('copyMsg').textContent='Copy was blocked by the browser.'}};
+$('reset').onclick=()=>{st=JSON.parse(JSON.stringify(D0));$('copyMsg').textContent='';render()};
+try{const s=JSON.parse(localStorage.getItem('pcSt')||'null');if(s)st={...st,...s}}catch(e){}
+render();
+}
+</script>
+</body></html>

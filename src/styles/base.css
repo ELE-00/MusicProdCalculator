@@ -1,0 +1,71 @@
+/* base.css — variables, reset, typography, global utilities */
+
+:root {
+  color-scheme: light dark;
+  --bg:   light-dark(#fbfbf9, #121110);
+  --ink:  light-dark(#141210, #f3efe9);
+  --mute: light-dark(#6b655e, #a9a199);
+  --line: light-dark(#e4e0da, #2d2a27);
+  --card: light-dark(#fff,    #1b1917);
+  --red:  #e3402a;
+  --red2: #b92d1b;
+  --sun:  #ffc93c;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px / 1.55 Inter, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .num {
+  font-family: Archivo, Inter, sans-serif;
+}
+
+h2 {
+  font-size: 24px;
+  margin: 0 0 4px;
+  line-height: 1.15;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* Layout utilities */
+.band {
+  padding: clamp(28px, 4vw, 64px) max(5vw, 16px);
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.mute  { color: var(--mute); }
+.small { font-size: 13px; }

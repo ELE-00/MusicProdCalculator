@@ -15,6 +15,10 @@ interface Props {
 
 export default function QuoteCard({ calcResult, planResult, styleIndex, freqLabel, depPct, onReset, quoteText }: Props) {
   const [copyMsg, setCopyMsg] = useState('');
+  const [isExpanded, setIsExpanded] = useState(() =>
+    typeof window !== 'undefined' ? !window.matchMedia('(max-width: 860px)').matches : true
+  );
+
   const { lines, adjustments, net, vat, total, songs, typeName } = calcResult;
   const { each, instalments, deposit } = planResult;
 
@@ -36,8 +40,9 @@ export default function QuoteCard({ calcResult, planResult, styleIndex, freqLabe
 
   return (
     <aside className="quote" aria-live="polite">
-      <div className="label">
-        {/* Record label SVG decoration */}
+      <div className="label" onClick={() => setIsExpanded(e => !e)}>
+        <div className="handle" aria-hidden="true" />
+
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <circle cx="150" cy="150" r="148" fill="none" stroke="#fff" strokeWidth="2" />
           <circle cx="150" cy="150" r="120" fill="none" stroke="#fff" />
@@ -54,31 +59,37 @@ export default function QuoteCard({ calcResult, planResult, styleIndex, freqLabe
           {depPct ? ` · ${depPct}% deposit ${eur(deposit)}` : ''}
         </div>
 
-        <ul className="bd">
-          {allItems.map((item, i) => (
-            <li key={i}>
-              <span>
-                {item.label}
-                {item.detail && <span style={{ opacity: 0.7 }}> · {item.detail}</span>}
-              </span>
-              <b className={item.neg ? 'neg' : ''}>
-                {item.neg ? '−' : ''}{eur(Math.abs(item.amount))}
-              </b>
-              {!item.neg && (
-                <span className="bar">
-                  <i style={{ width: `${(item.amount / max * 100).toFixed(1)}%` }} />
+        {isExpanded && (
+          <ul className="bd">
+            {allItems.map((item, i) => (
+              <li key={i}>
+                <span>
+                  {item.label}
+                  {item.detail && <span style={{ opacity: 0.7 }}> · {item.detail}</span>}
                 </span>
-              )}
-            </li>
-          ))}
-        </ul>
+                <b className={item.neg ? 'neg' : ''}>
+                  {item.neg ? '−' : ''}{eur(Math.abs(item.amount))}
+                </b>
+                {!item.neg && (
+                  <span className="bar">
+                    <i style={{ width: `${(item.amount / max * 100).toFixed(1)}%` }} />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
-      <div className="acts">
-        <button className="btn" onClick={handleCopy}>Copy quote</button>
-        <button className="btn ghost" onClick={onReset}>Start over</button>
-      </div>
-      <p className="small mute" style={{ minHeight: '1.5em' }}>{copyMsg}</p>
+      {isExpanded && (
+        <>
+          <div className="acts">
+            <button className="btn" onClick={e => { e.stopPropagation(); handleCopy(); }}>Copy quote</button>
+            <button className="btn ghost" onClick={e => { e.stopPropagation(); onReset(); }}>Start over</button>
+          </div>
+          <p className="small mute" style={{ minHeight: '1.5em', padding: '0 16px 4px' }}>{copyMsg}</p>
+        </>
+      )}
     </aside>
   );
 }
